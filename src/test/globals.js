@@ -19,6 +19,7 @@
  *    in this material, copies, or source code of derived works.
  */
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import * as tar from 'tar';
 import debugLib from '@localnerve/debug';
 import {
@@ -88,25 +89,16 @@ async function shutdownAppContainer (appContainer) {
 
   await fs.mkdir(cwd, { recursive: true });
 
-  return new Promise((resolve, reject) => {
-    try {
-      tarStream.pipe(tar.x({
-        cwd,
-        strip: 1
-      })).on('finish', async () => {
-        debug(`Coverage tar extracted from appContainer to ${cwd}`);
-    
-        debug('Stopping appContainer...');
-        const promise = appContainer.stop();
-        promise.then(() => {
-          debug('appContainer stopped');    
-          resolve();
-        });
-      });
-    } catch (err) {
-      reject(err);
-    }
+  await tar.x({
+    input: tarStream,
+    cwd: path.resolve(cwd),
+    strip: 1
   });
+  debug(`Coverage tar extracted from appContainer to ${cwd}`);
+
+  debug('Stopping appContainer...');
+  await appContainer.stop();
+  debug('appContainer stopped');
 }
 
 async function teardown () {
