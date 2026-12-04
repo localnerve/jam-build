@@ -70,7 +70,7 @@ This is the policy that real user-influenced data should flow through (e.g. `log
 
 ### `jam-app-static` (pass-through) — for static markup
 
-Also registered by the bootstrap, declared in the app's inline script config (`policies: { 'jam-app-static': 'staticHtml' }`). This policy's `createHTML` is a plain pass-through, **for author-controlled, static markup only** that must render as real HTML (not escaped text). The home page uses it to render its "no data" placeholder via the `window.trustedStaticHtml(html)` helper:
+Registered by the bootstrap, declared in the app's inline script config (`policies: { 'jam-app-static': { hooks, helper } }`); the config's `helper(window, policy)` receives the registered policy (the Trusted Types API has no by-name lookup — there is no `getPolicy`) and attaches `window.trustedStaticHtml`, falling back to plain strings when `policy` is `null` (dev builds, no Trusted Types). This policy's `createHTML` is a plain pass-through, **for author-controlled, static markup only** that must render as real HTML (not escaped text). The home page uses it to render its "no data" placeholder via the `window.trustedStaticHtml(html)` helper:
 
 ```js
 // src/application/client/scripts/main/pages/home.js
