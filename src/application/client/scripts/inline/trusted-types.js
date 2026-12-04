@@ -43,26 +43,6 @@
 
 import { bootstrapTrustedTypes } from '@localnerve/trusted-types-bootstrap';
 
-/**
- * Passthrough for dev builds / browsers without Trusted Types: returns the
- * input unchanged so sinks never throw and plain strings render as before.
- * 
- * @param {String} html - Static, author-controlled markup.
- * @returns {String} The input string.
- */
-const passthroughStaticHtml = html => String(html);
-
-/**
- * Create static, author-controlled markup as a trusted value when CSP
- * enforcement is active; passthrough plain string otherwise (dev builds,
- * browsers without Trusted Types). Must never be used for user-influenced
- * data - that goes through the escaping default policy instead.
- * 
- * @param {String} html - Static, author-controlled markup.
- * @returns {TrustedHTML|String} The trusted value, or the input string.
- */
-window.trustedStaticHtml = passthroughStaticHtml;
-
 bootstrapTrustedTypes({
   // 'auto': register policies only when the CSP meta tag is present (prod)
   enforce: 'auto',
@@ -71,28 +51,27 @@ bootstrapTrustedTypes({
   // Named policy for static, author-controlled markup that must render as real
   // HTML (e.g. the home page's no-data placeholder). Values passed through it
   // must never include user-influenced data - use the escaping default policy
-  // for anything user-controlled. This name is also listed explicitly in the
-  // build-time audit (src/build/html.js) so it stays in the computed CSP
-  // trusted-types allowlist even though registration now happens in the
-  // bootstrap package, not in this source.
+  // for anything user-controlled. The name is registered by the bootstrap
+  // package (node_modules, not scanned), so it is listed explicitly in the
+  // build-time audit (src/build/html.js) to stay in the CSP allowlist.
   policies: {
-    // 'staticHtml' preset: bootstrap registers the pass-through policy; we
-    // just retrieve it below (a name may only be created once)
-    'jam-app-static': 'staticHtml'
+    'jam-app-static': {
+      hooks: { createHTML: html => String(html) },
+      // The Trusted Types API has no getPolicy(name), so the helper receives
+      // the registered policy. It is null when nothing was registered (dev
+      // builds, old browsers): plain strings pass through.
+      helper: (w, policy) => {
+        /**
+         * Create static, author-controlled markup as a trusted value when a
+         * policy is registered; passthrough plain string otherwise.
+         *
+         * @param {String} html - Static, author-controlled markup.
+         * @returns {TrustedHTML|String} The trusted value, or the input string.
+         */
+        w.trustedStaticHtml = html => policy ? policy.createHTML(html) : String(html);
+      }
+    }
   },
   logViolations: true,
   shimWhenUnavailable: true
 });
-
-// prod + TT enforcement active: route static markup through the registered
-// policy; dev / no-TT browsers keep the passthrough assigned above. The
-// 'jam-app-static' name is also listed explicitly in the build-time audit
-// (src/build/html.js) so it stays in the computed CSP trusted-types allowlist
-// even though registration now happens in the bootstrap package, not here.
-// getPolicy exists only on the real Trusted Types API (the no-TT shim does
-// not implement it), so this is a safe probe for "enforcement is active"
-if ('trustedTypes' in window && typeof window.trustedTypes.getPolicy === 'function' &&
-    window.trustedTypes.getPolicy('jam-app-static')) {
-  window.trustedStaticHtml = html =>
-    window.trustedTypes.getPolicy('jam-app-static').createHTML(html);
-}

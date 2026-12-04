@@ -76,9 +76,10 @@ bootstrapTrustedTypes({
     'jam-app-static': {
       // pass-through createHTML: author-controlled markup only
       hooks: { createHTML: input => String(input) },
-      helper: window => {       // optional: attach a convenience global/helper
-        window.trustedStaticHtml = html =>
-          window.trustedTypes.getPolicy('jam-app-static').createHTML(html);
+      // helper(window, policy): the Trusted Types API has no getPolicy(name),
+      // so the registered policy is handed to the helper (null if none registered)
+      helper: (window, policy) => {
+        window.trustedStaticHtml = html => policy ? policy.createHTML(html) : String(html);
       }
     }
   },
