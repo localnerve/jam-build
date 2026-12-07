@@ -124,7 +124,7 @@
     "@localnerve/csp-hashes": "^8.0.8",
     "@localnerve/editable-object": "^0.6.1",
     "@localnerve/fast-is-equal": "^2.0.5",
-    "@localnerve/gulp-images": "^0.11.1",
+    "@localnerve/gulp-images": "^1.0.1",
     "@localnerve/sass-asset-functions": "^7.23.0",
     "@localnerve/trusted-types-bootstrap": "^1.2.0",
     "@localnerve/trusted-types-rules": "^1.2.0",
