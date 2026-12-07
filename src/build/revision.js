@@ -251,7 +251,7 @@ export async function midLevelRevision (settings) {
 
 /**
  * Update the top-level pages [*.{html,webmanifest,xml}] with the asset revisions.
- * Must run after assetRevision, cssRevision.
+ * Must run after assetRevision and midLevelRevision.
  * 
  * @param {Object} settings - build settings.
  * @param {String} settings.dist - dir root of dist production files.
