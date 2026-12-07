@@ -21,12 +21,13 @@ commits, not from prose.
 git for-each-ref --sort=-creatordate --format='%(refname:short) %(creatordate:short)' 'refs/tags/v2.*'
 ```
 
-## 2.16.0 — 2026-12-06
+## 2.16.0 — 2026-12-07
 
 Agent-facing documentation set: an agent entry point, machine-readable and
 status-tagged documentation indexes, task recipes, an architecture map, ADRs, an
-aggregated changelog, and a glossary. Documentation only — the sole source change
-is a stale identifier in a JSDoc comment. Full notes:
+aggregated changelog, and a glossary — plus development-dependency and CI action
+updates. The only application-code change is a stale identifier in a JSDoc
+comment; production `dependencies` are unchanged. Full notes:
 [docs/releases/2.16.0.md](docs/releases/2.16.0.md).
 
 ### New
@@ -69,6 +70,11 @@ is a stale identifier in a JSDoc comment. Full notes:
 - `.github/copilot-instructions.md` and `.github/instructions/mermaid.instructions.md`
   are committed (installed by the Mermaid VS Code extension, not hand-written) so the
   repository's diagram workflow travels with it.
+- Development dependencies updated — `@localnerve/gulp-images` to ^1.0.1 (major),
+  rollup tooling, `lighthouse`, `node-build-stream`, `tar`, and the `glob` npm
+  override — and CI's `actions/setup-node` pin bumped to v7.2.0; production
+  `dependencies` are unchanged. Verified by the full Verify workflow (production
+  build with strict JSON-LD validation, lint, Chromium browser tests).
 
 ### Fixed
 
@@ -80,9 +86,9 @@ is a stale identifier in a JSDoc comment. Full notes:
 
 ### Deployment Notes
 
-- Documentation only: no configuration, data, or service changes, and no rebuild
-  required for behavior reasons. Confirm the heading date above matches the
-  `v2.16.0` tag date when tagging.
+- No runtime-behavior changes: no configuration, data, schema, or service changes,
+  and nothing to migrate; build-tooling updates are devDependencies only. Confirm
+  the heading date above matches the `v2.16.0` tag date when tagging.
 
 ## 2.15.0 — 2026-12-04
 
