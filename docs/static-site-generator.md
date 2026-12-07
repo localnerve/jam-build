@@ -1,6 +1,6 @@
 ---
 Author: Alex Grant <alex@localnerve.com> (https://www.localnerve.com)
-Date: April 25, 2026
+Date: December 06, 2026
 Title: Jam-Build Custom Static Site Generator
 ---
 
@@ -77,7 +77,7 @@ function createBuild (settings, args) {
 
     // 3. Revisioning and Templates
     stage('rev: assets', assetRevision.bind(null, settings.revision)), // Fingerprint non-html/css assets → rev-manifest.json
-    stage('rev: css', cssRevision.bind(null, settings.revision)),      // Rewrite url() refs, fingerprint css
+    stage('rev: midlevel', midLevelRevision.bind(null, settings.revision)), // Rewrite refs inside css/xml/webmanifest, fingerprint those files, merge into the manifest
     stage('html templates', renderHtml.bind(null, settings.templates, args)), // Render Handlebars templates
     stage('rev: pages', pageRevision.bind(null, settings.revision)),   // Rewrite asset refs in top-level pages
 
@@ -319,6 +319,27 @@ responsiveConfig: {
 ## Asset Management
 
 ### Revision System (`revision.js`)
+
+Revisioning is production-only: every exported stage returns immediately when
+`settings.prod` is false, so dev builds keep stable filenames. Hashes are 10
+hex characters of SHA-256 over file contents (matching Rollup's `[hash:10]`).
+
+#### Revision Stages
+Three stages run in build order, each a separate `pipeline(src(), through(), dest())` pass:
+
+1. **`assetRevision`** — fingerprints the first-stage assets in `dist/` and writes the
+   original→fingerprinted map to `dist/rev-manifest.json`. Excluded from this pass:
+   `.html`, mid-level assets (see below), `robots.txt`, `llms.txt`, `sitemap.xml`, any
+   `*manifest.json`, the `.well-known/` tree, and names that already carry a fingerprint
+   suffix — those keep stable URLs or are handled by a later stage.
+2. **`midLevelRevision`** — handles *mid-level* assets: files that reference other
+   revisioned assets and so must be rewritten before they are hashed. These are all
+   `.css` files plus `site.webmanifest` and `browserconfig.xml`. The stage rewrites
+   references to stage 1 filenames inside them, fingerprints the results, and merges
+   those mappings into the same manifest.
+3. **`pageRevision`** — merges in the Rollup JS manifest (`settings.revision.jsManifestFilename`)
+   and rewrites asset references in top-level `dist/**/*.html`, so pages point at the
+   final fingerprinted names for both passes.
 
 #### Cache-Busting Strategy
 1. **Asset Hashing**: Generates content-based hashes for all static assets

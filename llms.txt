@@ -1,0 +1,76 @@
+# Jam Build
+
+> An offline-first, service-worker-centric fullstack web application reference project (JAMstack MPA) with batched data mutations, multi-user optimistic concurrency control (OCC), and RBAC authz. Built as a readable "no magic" example: vanilla JS client, minimal dependencies, custom Sass/Handlebars static site generator.
+
+jam-build is intended to be used by both humans and AI coding agents as a living
+reference for building web applications. Start with AGENTS.md for the agent
+operating guide (verification loop, constraints, repository map), then use the
+docs index below to find deep-dive documentation. The project is ESM throughout,
+pins Node in .nvmrc, and is licensed AGPL-3.0-or-later.
+
+Docs marked "historical" are point-in-time analyses or discussions; treat their
+conclusions as context, not current specification. Docs marked "proposed" are
+designs that are not (yet) implemented as described.
+
+## Start here
+
+- [AGENTS.md](AGENTS.md): Agent operating guide — verification loop, constraints, repository map, doc map.
+- [README.md](README.md): Project overview, key features, technology stack.
+- [docs/index.md](docs/index.md): Full documentation index with status and freshness metadata for every document.
+- [docs/glossary.md](docs/glossary.md): Glossary of project terms — jam-build-specific vocabulary (storeType, mid-level asset, batched commit, OCC, heartbeat timer, tiers/scopes) with pointers to the authoritative code or doc for each.
+
+## Task recipes
+
+- [docs/recipes/index.md](docs/recipes/index.md): Index of step-by-step task recipes.
+- [docs/recipes/add-a-page.md](docs/recipes/add-a-page.md): Add a page — site-data entry, content partials, nav, sitemap.
+- [docs/recipes/add-data-fields.md](docs/recipes/add-data-fields.md): Add application/user data; when schema changes are (and aren't) needed.
+- [docs/recipes/update-dependencies.md](docs/recipes/update-dependencies.md): Update or add npm dependencies safely.
+
+## Setup and commands
+
+- [docs/localsetup.md](docs/localsetup.md): Getting started — Docker or local service setup (data service on :5000, authorizer authz on :9010).
+- [docs/commands.md](docs/commands.md): Command reference for build, run, lint, and test scripts.
+- [docs/build.md](docs/build.md): Build process overview — pipeline steps from images to minified HTML with CSP.
+
+## Architecture
+
+- [docs/architecture-map.md](docs/architecture-map.md): System overview, directory responsibilities, and mermaid read/write data-flow diagrams — best first read for orientation.
+- [docs/how-different.md](docs/how-different.md): How this project differs from typical web apps (service-worker-first design).
+- [docs/static-site-generator.md](docs/static-site-generator.md): The custom Sass/Handlebars static site generator in detail.
+- [docs/nanostores.md](docs/nanostores.md): Data store and data flow architecture using plain JS object persistent nanostores.
+- [docs/batch-updates.md](docs/batch-updates.md): Batch update processing flow — offline staging, batched commits, conflict resolution.
+- [docs/data.md](docs/data.md): Data design points — application/user regions, reusable general data design.
+- [docs/heartbeat-timer.md](docs/heartbeat-timer.md): Service worker timer architecture for background reconciliation.
+- [docs/fe-security.md](docs/fe-security.md): Front-end security architecture — build-time CSP, trusted types.
+
+## Testing and performance
+
+- [docs/testing-documentation.md](docs/testing-documentation.md): Testing procedure and detail.
+- [docs/testing-architecture.md](docs/testing-architecture.md): Non-obvious test dependencies and the multi-tier testing arrangement.
+- [docs/browser-testing-doc.md](docs/browser-testing-doc.md): Multi-browser (Chromium, Firefox, WebKit) testing guide.
+- [docs/performance-audits.md](docs/performance-audits.md): Performance auditing with Lighthouse.
+
+## Architecture decision records
+
+- [docs/decisions/index.md](docs/decisions/index.md): ADR index and template — read before changing data flow, caching, or security code.
+- [docs/decisions/0001-service-worker-first.md](docs/decisions/0001-service-worker-first.md): Service worker is the application's center of gravity (accepted).
+- [docs/decisions/0002-stateless-navigation.md](docs/decisions/0002-stateless-navigation.md): No client-side router; fresh minimal JS per page load (accepted).
+- [docs/decisions/0003-persistent-nanostores.md](docs/decisions/0003-persistent-nanostores.md): Plain proxied-object nanostores over IndexedDB (accepted).
+- [docs/decisions/0004-batched-mutations-and-occ.md](docs/decisions/0004-batched-mutations-and-occ.md): Staged batched commits with OCC and three-way merge (accepted).
+- [docs/decisions/0005-heartbeat-timers.md](docs/decisions/0005-heartbeat-timers.md): Cooperative heartbeat timers for critical SW work (accepted).
+- [docs/decisions/0006-generic-data-model.md](docs/decisions/0006-generic-data-model.md): Generic documents → collections → properties schema, two tiers (accepted).
+- [docs/decisions/0007-build-time-csp-trusted-types.md](docs/decisions/0007-build-time-csp-trusted-types.md): Build-time CSP; Trusted Types for dynamic HTML (accepted).
+
+## Design proposals and historical context
+
+- [docs/trusted-types-bootstrap-design.md](docs/trusted-types-bootstrap-design.md): Proposed reusable trusted-types bootstrap package (proposed, not implemented as described).
+- [docs/analysis.md](docs/analysis.md): Index of analysis artifacts in this repository.
+- [docs/backoff-conflict-sentinel-analysis.md](docs/backoff-conflict-sentinel-analysis.md): Exponential backoff implementation analysis (historical).
+- [docs/data-redesign-analysis.md](docs/data-redesign-analysis.md): Database redesign pain points and target design proposal (proposed, historical).
+- [docs/front-end.md](docs/front-end.md): Front-end discussion transcript with an LLM (historical context).
+- [docs/stats.md](docs/stats.md): Project statistics snapshot (dated snapshot).
+
+## Release history
+
+- [CHANGELOG.md](CHANGELOG.md): Aggregated release history for every version from 2.10.0 onward — condensed entries grouped by New/Changed/Fixed/Security/Testing/Housekeeping/Deployment Notes, each dated by its git tag and linking to the full note. Start here for "what changed in version X".
+- [docs/releases/](docs/releases/): Full per-version release notes (authoritative detail), newest first: 2.16.0, 2.15.0, 2.14.0, 2.13.0, 2.12.2, 2.12.1, 2.12.0, 2.11.0, 2.10.0.
