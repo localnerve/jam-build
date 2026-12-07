@@ -1,6 +1,6 @@
 ---
 Author: Alex Grant <alex@localnerve.com> (https://www.localnerve.com)
-Date: April 25, 2026
+Date: December 06, 2026
 Title: Jam-Build Custom Static Site Generator
 ---
 

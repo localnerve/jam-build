@@ -6,6 +6,10 @@
 
 ## Quick Links
 
+* 🤖 [Agent Guide](AGENTS.md) — operating guide for AI coding agents
+* 📚 [Documentation Index](docs/index.md) — every doc with status and freshness metadata
+* 📖 [Glossary](docs/glossary.md) — project terms and what they mean here
+* 🗓️ [Changelog](CHANGELOG.md) — aggregated release history, newest first
 * 🚀 [Getting Started](docs/localsetup.md)
 * 💡 [How This is Different](docs/how-different.md)
 * ⚡ [Static Site Generator](docs/static-site-generator.md)
