@@ -112,6 +112,13 @@ jobs:
         run: docker load -i jam-build-test.tar
       - name: Test ${{ matrix.label }}
         run: npm run test:${{ matrix.label }}
+      - name: Archive Lighthouse Reports
+        if: ${{ !cancelled() && matrix.label == 'chromium' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: ./test-results/audits/
+          if-no-files-found: warn
       - name: Archive Test Reports
         if: success() && matrix.label == 'chromium' && env.REPORT_ARTIFACTS == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
