@@ -21,6 +21,35 @@ commits, not from prose.
 git for-each-ref --sort=-creatordate --format='%(refname:short) %(creatordate:short)' 'refs/tags/v2.*'
 ```
 
+## 2.17.0 — 2026-12-12
+
+Maintenance and security release: the Node baseline moves to **24.24.0** (an
+upstream security release fixing fifteen CVEs across `http2`, `tls`, `crypto`,
+`net`, `http`/`https`, and `permission`, plus OpenSSL 3.5.10 and other bundled
+dependency updates), the compose stack's **MariaDB moves to 12.3.4** (LTS patch,
+includes all fixes from 11.8.10) and **Redis to 8.12.2** (upstream `SECURITY`
+release). Development dependencies are updated; production `dependencies` are
+unchanged, and there are no application-code changes beyond a test-harness
+constant that keeps the Testcontainers MariaDB image in sync with compose. Full
+notes: [docs/releases/2.17.0.md](docs/releases/2.17.0.md).
+
+### Security
+
+- Node baseline 24.22.3 → 24.24.0 (`.nvmrc`, all four Dockerfile stages, Verify
+  workflow `NODE_VERSION`); Redis 8.10.1 → 8.12.2; MariaDB 12.3.3 → 12.3.4
+  (`mariadb`, `backup`, and `restore` services).
+
+### Housekeeping
+
+- Development dependencies updated (no additions or removals): Playwright
+  ^1.65.2 → ^1.66.0, eslint ^10.16.0 → ^10.17.0, lighthouse ^13.7.0 → ^13.8.0,
+  the rollup plugin set, postcss ^8.5.34 → ^8.5.35, tar ^8.1.5 → ^8.1.7, and
+  `@localnerve/trusted-types-rules` ^1.2.0 → ^1.2.1.
+
+## 2.16.1 - 2026-12-09 *(no release note)*
+
+Development dependency updates.
+
 ## 2.16.0 — 2026-12-07
 
 Agent-facing documentation set: an agent entry point, machine-readable and

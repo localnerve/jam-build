@@ -104,7 +104,7 @@ verification steps. Agents should follow these before improvising.
 | Location | Contents |
 | :--- | :--- |
 | [../CHANGELOG.md](../CHANGELOG.md) | Aggregated release history (repo root), condensed from the notes below, newest first |
-| [releases/](releases/) | Per-version release notes (`<version>.md`), newest: 2.16.0, oldest: 2.10.0 |
+| [releases/](releases/) | Per-version release notes (`<version>.md`), newest: 2.17.0, oldest: 2.10.0 |
 | [insights/](insights/) | Working notes and deeper-dive analyses (informal, mixed status) |
 | [diagrams/](diagrams/) | Mermaid source diagrams for batch updates, conflict resolution, data flow, timer architecture |
 | [images/](images/) | Generated diagram images |

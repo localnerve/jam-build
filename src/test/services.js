@@ -29,6 +29,7 @@ import debugLib from '@localnerve/debug';
 
 const thisDir = url.fileURLToPath(new URL('.', import.meta.url));
 const toRoot = '../..';
+const mariaDBVersion = '12.3.4';
 const debug = debugLib('test:services');
 
 /*
@@ -194,7 +195,7 @@ export async function createDatabaseAndAuthorizer() {
   }
 
   debug('Starting mariadb container...');
-  let mariadbBuilder = new MariaDbContainer('mariadb:12.3.3')
+  let mariadbBuilder = new MariaDbContainer(`mariadb:${mariaDBVersion}`)
     .withDatabase(process.env.DB_DATABASE)
     .withUsername(process.env.DB_USER)
     .withRootPassword(process.env.DB_ROOT_PASSWORD)
