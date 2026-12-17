@@ -28,12 +28,19 @@ This is a sample of some of the commands in package.json that are typically usef
 | `npm run lint` | Run eslint and stylelint linters |
 | `npm run lint:js` | Run eslint only |
 | `npm run lint:css` | Run stylelint only |
+| `npm run stats:update` | Refresh the [stats](stats.md) snapshot screenshots and size captions from existing test/build/coverage output (`-- --dry-run` to preview). Release-time only; needs recent `npm test`, c8 coverage, and build artifacts |
 | **Test** | #################### |
 | `npm test` | Run the full test suite against the application in self-contained docker (Chromium browser) |
 | `npm run test:webkit` | Run the full test suite against the application in self-contained docker (Webkit browser) |
 | `npm run test:firefox` | Run the full test suite against the application in self-contained docker (Firefox browser) |
 | `npm run test:build` | Force rebuild the application data service testcontainer |
 | `npm run test:debug` | Run the full test suite against the application in self-contained docker in headed debug mode |
+| **Production Test** | #################### |
+| `npm run test:build:prod` | Rebuild the production test image (`jam-build-test-prod`) and boot-check it; run this after changes that affect the build, then smoke/full test |
+| `npm run test:prod` | Full test suite against the production build behind TLS (Chromium); in the devcontainer needs no extra setup — see [Testing Documentation](testing-documentation.md) |
+| `npm run test:prod:chromium` | Same as `test:prod` |
+| `npm run test:prod:firefox` | Full suite against the production build behind TLS (Firefox) |
+| `npm run test:prod:webkit` | Quick WebKit smoke test against the production build behind TLS (~2 min); good first check before the full run |
 | **Local Test** | #################### |
 | `npm run test:local` | Run the full test suite against the native application locally, requires localhost:5000 (data) and localhost:9010 (authz) to be running |
 | `npm run test:local:api` | Run the api test suite against the native application locally, requires local data and authz to be running |

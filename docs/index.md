@@ -68,7 +68,7 @@ superseded; use them for background, not as specification.
 | [analysis.md](analysis.md) | Index of analysis artifacts in this repository | historical (index) | 2026-09-03 |
 | [backoff-conflict-sentinel-analysis.md](backoff-conflict-sentinel-analysis.md) | Exponential backoff implementation analysis | historical | 2026-04-04 |
 | [front-end.md](front-end.md) | Front-end discussion transcript with an LLM (May 2026) | historical | 2026-05-31 |
-| [stats.md](stats.md) | Project statistics snapshot | historical (snapshot) | 2025-12-24 |
+| [stats.md](stats.md) | Project statistics snapshot | current (refreshed by `npm run stats:update`) | 2026-12-17 |
 
 ## Architecture decision records
 

@@ -31,19 +31,37 @@ Run the smallest command that covers your change, then escalate:
 | Lint (JS + CSS + types) | `npm run lint` | No | eslint, stylelint, and `tsc -p tsconfig.lint.json`. Run after every change. |
 | Dev build | `npm run build:dev` | No | Builds app to `dist/`; catches template/script/sass errors. |
 | JSON-LD validation | `npm run jsonld:validate` | No | Validates structured data output. |
+| Production e2e (devcontainer) | `npm run test:build:prod`, then `npm run test:prod` | Docker daemon only | **Preferred full verification after a major change inside the devcontainer.** See below. |
 | Full test suite | `npm test` | **Yes** | Playwright in self-contained docker (Chromium). See below. |
 
-Full tests require the app's service dependencies (authorizer auth service on
-localhost:9010 and MariaDB). Two ways to run them:
+### Production e2e flow (devcontainer — preferred)
+
+After a major change, run the full end-to-end suite against the production build. This
+works out of the box inside this dev container: Testcontainers starts MariaDB and the
+authorizer on the shared `devcontainer-net` network with conventional aliases, and the
+dev container's already-running Caddy reverse-proxies them at
+`ln.rp-localnerve.duckdns.org` / `rp-localnerve.duckdns.org`. No compose file, no
+bind mounts, no extra setup:
+
+1. `npm run test:build:prod` — rebuild the prod test image (`jam-build-test-prod`) and
+   prove it boots (a few minutes on a cold build cache).
+2. `npm run test:prod:webkit` — quick WebKit smoke test (~2 min).
+3. `npm run test:prod` — full Chromium production suite (the real e2e gate).
+
+If Docker is unavailable, say so explicitly in your report — do not claim tests passed
+when only lint/build ran. Do **not** conclude the e2e suite "cannot run here" without
+trying this flow; previous reports of denied docker bind mounts applied to other setups,
+not the devcontainer prod path.
+
+### Other ways to run full tests
 
 1. **Docker (self-contained):** start services with `docker/compose-container.sh`
    (ports 5000 and 9010 must be free), then `npm test`.
 2. **Local:** `npm run dev` plus the authorizer service running, then
    `npm run test:local`.
 
-If you cannot run Docker or the services in your environment, say so explicitly in
-your report — do not claim tests passed when only lint/build ran. Full setup:
-[docs/localsetup.md](docs/localsetup.md); complete command list:
+Full setup: [docs/localsetup.md](docs/localsetup.md); prod-mode details:
+[docs/testing-documentation.md](docs/testing-documentation.md); complete command list:
 [docs/commands.md](docs/commands.md).
 
 ## Repository map
