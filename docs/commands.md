@@ -28,6 +28,7 @@ This is a sample of some of the commands in package.json that are typically usef
 | `npm run lint` | Run eslint and stylelint linters |
 | `npm run lint:js` | Run eslint only |
 | `npm run lint:css` | Run stylelint only |
+| `npm run stats:update` | Refresh the [stats](stats.md) snapshot screenshots and size captions from existing test/build/coverage output (`-- --dry-run` to preview). Release-time only; needs recent `npm test`, c8 coverage, and build artifacts |
 | **Test** | #################### |
 | `npm test` | Run the full test suite against the application in self-contained docker (Chromium browser) |
 | `npm run test:webkit` | Run the full test suite against the application in self-contained docker (Webkit browser) |

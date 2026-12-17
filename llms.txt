@@ -68,7 +68,7 @@ designs that are not (yet) implemented as described.
 - [docs/backoff-conflict-sentinel-analysis.md](docs/backoff-conflict-sentinel-analysis.md): Exponential backoff implementation analysis (historical).
 - [docs/data-redesign-analysis.md](docs/data-redesign-analysis.md): Database redesign pain points and target design proposal (proposed, historical).
 - [docs/front-end.md](docs/front-end.md): Front-end discussion transcript with an LLM (historical context).
-- [docs/stats.md](docs/stats.md): Project statistics snapshot (dated snapshot).
+- [docs/stats.md](docs/stats.md): Project statistics snapshot (refreshed at release time with `npm run stats:update`).
 
 ## Release history
 

@@ -29,6 +29,7 @@
     "jsonld:validate": "node src/build/jsonld-validate.js",
     "maint": "node src/application/server --MAINTENANCE=\"`date -v+2H -u +'%a, %d %b %Y %H:%M:%S GMT'`\" --ENV-PATH=private/host-env.json",
     "start": "NODE_ENV=production node src/application/server --ENV-PATH=private/host-env.json",
+    "stats:update": "node src/scripts/update-stats.js",
     "start:cover": "c8 node src/application/server --TEST",
     "test": "npm run test:env -- playwright test --project=Chromium",
     "test:build": "npm run test:env -- DEBUG=testcontainers*,server*,api* FORCE_BUILD=1 node ./src/test/build.js",
