@@ -13,7 +13,7 @@ RUN apk --no-cache add shadow
 WORKDIR /home/node/app
 
 # Install all deps (including devDeps for the build step)
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci
 
 # Copy source and build
@@ -46,7 +46,7 @@ RUN apk --no-cache add shadow && \
 USER node
 
 # Fresh install of production dependencies only for minimal size
-COPY --from=builder --chown=node:node /home/node/app/package*.json ./
+COPY --from=builder --chown=node:node /home/node/app/package*.json /home/node/app/.npmrc ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy the specific folders required for your start script
