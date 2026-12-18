@@ -26,6 +26,9 @@
 
 > A Go Fiber API with monitoring and multi-database support, as a drop-in replacement for the backend in this project, is available at [jam-build-propsdb](https://github.com/localnerve/jam-build-propsdb).
 
+<!-- Absolute blob URL with ?raw=true so the banner renders outside GitHub too (npmjs.com, registry README viewers); relative paths only resolve on github.com -->
+<img src="https://github.com/localnerve/jam-build/blob/main/docs/images/jam-build-project.webp?raw=true" alt="jam build reference project">
+
 ## Project Summary
 
 ### Overview
