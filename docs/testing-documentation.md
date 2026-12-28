@@ -191,7 +191,7 @@ Commands that begin `test:prod`... build and run a **production** app image (fin
 
 Production test mode requires TLS endpoints (HSTS and secure-context APIs are part of what is being verified), so it must point at a TLS reverse proxy in front of the containers:
 
-- **In the devcontainer** nothing extra is needed — the existing Caddy sites (`ln.rp-localnerve.duckdns.org`, `rp-localnerve.duckdns.org`) are used by default. Run `npm run test:devcontainer:setup` once first.
+- **In the devcontainer** nothing extra is needed — the existing Caddy sites (`ln.rp-localnerve.duckdns.org`, `rp-localnerve.duckdns.org`) are used by default. Run `npm run test:devcontainer:setup` first, and re-run it after switching between projects in the shared dev-container: each project's setup script takes the shared hostnames over from any project that registered them previously (see [localsetup.md — Shared Dev-Container Caddy](localsetup.md#shared-dev-container-caddy-project-switching)).
 - **On any other host/container setup**, override `BASE_URL` and `AUTHZ_URL` with the https URLs your TLS proxy exposes for the app and authorizer before running (`test:env:prod` defaults them to the devcontainer Caddy names).
 
 ```bash

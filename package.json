@@ -1,6 +1,6 @@
 {
   "name": "jam-build",
-  "version": "2.17.2",
+  "version": "2.17.3",
   "description": "An adventurous, scalable, fullstack web application reference project",
   "main": "index.js",
   "type": "module",
@@ -135,7 +135,7 @@
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-replace": "^6.1.0",
     "@rollup/plugin-terser": "^1.1.0",
-    "@testcontainers/mariadb": "^12.2.3",
+    "@testcontainers/mariadb": "^12.2.4",
     "autoprefixer": "^10.7.1",
     "c8": "^12.0.0",
     "cross-env": "^10.1.0",
@@ -144,7 +144,7 @@
     "eslint-plugin-playwright": "^2.12.3",
     "globals": "^17.15.1",
     "handlebars": "^4.7.10",
-    "html-minifier-terser": "^7.2.0",
+    "html-minifier-terser": "^8.0.0",
     "idb": "^8.0.4",
     "istanbul-lib-coverage": "^3.2.2",
     "istanbul-lib-report": "^3.0.1",
@@ -168,8 +168,8 @@
     "stylelint-config-standard": "^41.1.0",
     "stylelint-config-standard-scss": "^18.0.0",
     "stylelint-no-unsupported-browser-features": "^8.1.2",
-    "tar": "^8.1.12",
-    "testcontainers": "^12.2.3",
+    "tar": "^8.2.3",
+    "testcontainers": "^12.2.4",
     "typescript": "^7.1.2",
     "v8-to-istanbul": "^9.3.0",
     "vinyl": "^3.0.1",
@@ -179,10 +179,11 @@
   },
   "overrides": {
     "sourcemap-codec": "npm:@jridgewell/sourcemap-codec",
-    "glob": "^15.0.9",
-    "minimatch": "^11.0.21",
+    "glob": "^15.0.17",
+    "minimatch": "^11.0.28",
     "css-what": "^8.1.0",
-    "parse5": "8.1.1"
+    "parse5": "^8.1.1",
+    "encoding-sniffer": "^1.0.2"
   },
   "engines": {
     "node": ">=24.8 <25"
