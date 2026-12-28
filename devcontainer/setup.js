@@ -21,6 +21,7 @@
  *    in this material, copies, or source code of derived works.
  */
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 
 if (process.env.DEVCONTAINER !== 'true') {
@@ -31,18 +32,81 @@ if (process.env.DEVCONTAINER !== 'true') {
 const src = path.resolve('./devcontainer/jam-build.Caddyfile');
 const dest = '/etc/caddy/conf.d/jam-build.Caddyfile';
 
+// Caddy cannot serve the same hostname from two site blocks, and other
+// projects in the shared devcontainer (e.g. localnerve-com) may have
+// registered one of our addresses in their own conf.d file. Strip our
+// addresses from other projects' files before installing ours — whichever
+// setup.js ran last owns the hostnames. Unrelated site blocks in those
+// files are left intact; a file is removed only if no content remains.
+const config = fs.readFileSync(src, 'utf8');
+const siteAddresses = [ ...config.matchAll(/^(\S+)\s*\{/gm) ].map(m => m[1]);
+
+function stripSiteBlocks (text, addresses) {
+  const kept = [];
+  let skipping = false;
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (!skipping && trimmed.includes('{') && addresses.some(a => trimmed.startsWith(a))) {
+      skipping = true;
+      continue;
+    }
+    if (skipping) {
+      if (trimmed === '}') skipping = false;
+      continue;
+    }
+    kept.push(line);
+  }
+  return kept.join('\n');
+}
+
+const confDir = path.dirname(dest);
+for (const entry of fs.readdirSync(confDir)) {
+  if (!entry.endsWith('.Caddyfile')) continue;
+  const other = path.join(confDir, entry);
+  if (other === dest) continue;
+  const text = fs.readFileSync(other, 'utf8');
+  if (!siteAddresses.some(a => text.includes(a))) continue;
+  const stripped = stripSiteBlocks(text, siteAddresses).replace(/\n{3,}/g, '\n\n').trimEnd();
+  const hasContent = stripped.split('\n')
+    .some(line => line.trim() !== '' && !line.trim().startsWith('#'));
+  if (hasContent) {
+    fs.writeFileSync(other, `${stripped}\n`);
+    console.log(`Stripped our site blocks from ${other}.`);
+  } else {
+    fs.unlinkSync(other);
+    console.log(`Removed ${other} (only claimed our site addresses).`);
+  }
+}
+
 fs.copyFileSync(src, dest);
 console.log(`Installed ${dest}`);
 
 // Trigger a reload — Caddy's admin API is reachable directly since
 // dev-workstation and caddy share the devcontainer network.
-const resp = await fetch('http://172.19.0.2:2019/load', {
-  method: 'POST',
-  headers: { 'Content-Type': 'text/caddyfile' },
-  body: fs.readFileSync('/etc/caddy/Caddyfile', 'utf8')
-});
+// Uses node:http rather than fetch: fetch (undici) sends a
+// Sec-Fetch-Mode: cors header, which Caddy's admin endpoint rejects with
+// 403 ("client is not allowed to access from origin ''").
+function postLoad (body) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({
+      host: '172.19.0.2',
+      port: 2019,
+      method: 'POST',
+      path: '/load',
+      headers: { 'Content-Type': 'text/caddyfile' }
+    }, res => {
+      let data = '';
+      res.on('data', chunk => { data += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, body: data }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
 
-if (!resp.ok) {
-  throw new Error(`Caddy reload failed: ${resp.status} ${await resp.text()}`);
+const resp = await postLoad(fs.readFileSync('/etc/caddy/Caddyfile', 'utf8'));
+
+if (resp.status !== 200) {
+  throw new Error(`Caddy reload failed: ${resp.status} ${resp.body}`);
 }
 console.log('Caddy reloaded.');

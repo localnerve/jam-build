@@ -21,6 +21,61 @@ commits, not from prose.
 git for-each-ref --sort=-creatordate --format='%(refname:short) %(creatordate:short)' 'refs/tags/v2.*'
 ```
 
+## 2.17.3 — 2026-12-28
+
+Maintenance release with a developer-workflow improvement: the dev-container
+Caddy setup script now handles hostname handoff between projects sharing the
+dev-container (each project's script strips its addresses from other projects'
+`conf.d` files, so whichever ran last owns the hostnames — no manual cleanup
+when switching projects), and the Caddy admin reload switches from `fetch` to
+`node:http` to avoid a 403 caused by undici's `Sec-Fetch-Mode` header.
+Development dependencies are updated — including a major bump of the
+build-time-only `html-minifier-terser` to 8.0.0 — production `dependencies`
+are unchanged, and there are no application-code changes. Full notes:
+[docs/releases/2.17.3.md](docs/releases/2.17.3.md).
+
+### Changed
+
+- **Dev-container Caddy setup** (`devcontainer/setup.js`): strips jam-build's
+  site addresses from other projects' `conf.d/*.Caddyfile` files before
+  installing its own; Caddy reload now uses `node:http` instead of `fetch`
+  (undici's `Sec-Fetch-Mode: cors` header is rejected by Caddy's admin
+  endpoint).
+- Development dependencies updated (no additions or removals):
+  `html-minifier-terser` ^7.2.0 → ^8.0.0 (major; build-time only, replaces the
+  `camel-case`/`no-case`/`param-case`/`dot-case`/`iconv-lite` chain with
+  `change-case` and `entities` ^9), `tar` ^8.1.12 → ^8.2.3, `testcontainers`
+  and `@testcontainers/mariadb` ^12.2.3 → ^12.2.4, plus dependabot
+  minor-and-patch updates merged from main (rollup ^5.2.1, stylelint ^18.3.0,
+  and others). Overrides refreshed:
+  `glob` ^15.0.17, `minimatch` ^11.0.28, `parse5` unpinned to ^8.1.1, and a
+  new `encoding-sniffer` ^1.0.2 pin for cheerio's transitive dependency.
+
+### Documentation
+
+- `docs/localsetup.md`: new *Shared Dev-Container Caddy (Project Switching)*
+  section; `docs/testing-documentation.md`: re-run
+  `npm run test:devcontainer:setup` after switching projects in the shared
+  dev-container.
+
+## 2.17.2 - 2026-12-22 *(no release note)*
+
+Development dependency updates (rollup ^5.0.2 → ^5.2.0, sass ^2.1.0 → ^2.3.0,
+`@localnerve/csp-hashes` ^8.0.11, `@localnerve/sass-asset-functions` ^8.2.0,
+lighthouse ^13.9.1, tar ^8.1.12, globals ^17.15.1) plus dependabot's
+minor-and-patch updates (`@playwright/test` 1.66.1, `typescript` 7.1.2) and a
+new `parse5` override. The repo banner PR was merged in this window.
+
+## 2.17.1 - 2026-12-17 *(no release note)*
+
+Dependency maintenance: the build moves to **rollup 5** (new `.npmrc` with
+relaxed peer enforcement for `rollup-plugin-polyfill-node`; Dockerfile stages
+copy `.npmrc`), `@localnerve/sass-asset-functions` moves to 8, and production
+dependency patches land (`@localnerve/debug` 1.0.18, `mariadb` 3.5.6) alongside
+devdep bumps (lighthouse ^13.9.0, puppeteer ^26.3.0, and others). Also
+includes docs/automation work: stats-doc refresh automation
+(`src/scripts/update-stats.js`) and agent instructions for e2e prod testing.
+
 ## 2.17.0 — 2026-12-12
 
 Maintenance and security release: the Node baseline moves to **24.24.0** (an

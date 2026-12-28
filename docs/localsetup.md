@@ -72,6 +72,35 @@ Notes:
   - This setup is necessary to manually test with Safari on native localhost with TLS.
     * `npm run test:webkit` tests the services with safari in a local container without TLS (special config). 
 
+##### Shared Dev-Container Caddy (Project Switching)
+
+The shared dev-container runs a single Caddy service whose configuration imports
+`/etc/caddy/conf.d/*.Caddyfile` — a volume shared by every project opened in the
+dev-container. Each project ships its own `devcontainer/setup.js`, which installs
+that project's Caddyfile into the shared directory and reloads Caddy:
+
+- jam-build registers `rp-localnerve.duckdns.org` and `ln.rp-localnerve.duckdns.org`
+  (`npm run test:devcontainer:setup`).
+- Other projects (e.g. localnerve-com) may register overlapping hostnames such as
+  `ln.rp-localnerve.duckdns.org` (`node ./devcontainer/setup.js`).
+
+Caddy can serve each hostname from only one site block, so each setup script
+strips the addresses it registers from any other project's conf.d file before
+installing its own. Whichever setup script ran last owns the hostnames; unrelated
+site blocks in other projects' files are left intact.
+
+To switch which project owns a hostname, re-run that project's setup script after
+switching projects in the dev-container — no manual cleanup of
+`/etc/caddy/conf.d` is needed:
+
+```sh
+# From jam-build
+npm run test:devcontainer:setup
+
+# From localnerve-com
+node ./devcontainer/setup.js
+```
+
 #### Data Service Setup
 - The data service runs in NodeJS on port 5000 by default. The main entry point is `src/application/server/index.js`.
 - To start the jam-build data service and serve static artifacts, use one of the following commands:
