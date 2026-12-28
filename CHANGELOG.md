@@ -45,7 +45,9 @@ are unchanged, and there are no application-code changes. Full notes:
   `html-minifier-terser` ^7.2.0 → ^8.0.0 (major; build-time only, replaces the
   `camel-case`/`no-case`/`param-case`/`dot-case`/`iconv-lite` chain with
   `change-case` and `entities` ^9), `tar` ^8.1.12 → ^8.2.3, `testcontainers`
-  and `@testcontainers/mariadb` ^12.2.3 → ^12.2.4. Overrides refreshed:
+  and `@testcontainers/mariadb` ^12.2.3 → ^12.2.4, plus dependabot
+  minor-and-patch updates merged from main (rollup ^5.2.1, stylelint ^18.3.0,
+  and others). Overrides refreshed:
   `glob` ^15.0.17, `minimatch` ^11.0.28, `parse5` unpinned to ^8.1.1, and a
   new `encoding-sniffer` ^1.0.2 pin for cheerio's transitive dependency.
 
