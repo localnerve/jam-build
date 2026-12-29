@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant U as User (open tab)
+    participant P as Old page (served from cache)
+    participant I as Inline sw.js (detector)
+    participant B as Browser SW machinery
+    participant SW as Old worker (active)
+    participant N as New worker (installing)
+
+    Note over U,B: Deploy: new fingerprinted assets + new sw.main.js on the origin.<br/>sw.main.js is unfingerprinted and served must-revalidate.
+
+    U->>B: Navigation (any page in scope)
+    B->>B: Byte-compare /sw.main.js against the running worker's script
+    alt sw.main.js unchanged
+        B-->>P: No install - app stays on the current version
+    else sw.main.js changed
+        B->>N: Fetch + install new worker (precache manifest of new version)
+        N->>N: Precache new fingerprinted assets (all-or-nothing)
+        N->>N: State: installed - waiting (skipWaiting: false)
+        Note over P: Old page's fingerprinted sw.reg.js is now 404:<br/>workbox-window never loads and cannot report 'waiting'.<br/>This is the gap the inline detector closes.
+        I->>B: getRegistration() - local lookup
+        B-->>I: registration.waiting = new worker
+        I->>I: waiting.scriptURL differs from controller/active scriptURL
+        I->>P: pageInstallPrompt (.pp-prompt.install)
+        U->>I: Accept update
+        I->>N: postMessage SKIP_WAITING - local IPC
+        N->>N: skipWaiting -> activating -> activated
+        N->>B: clientsClaim: true - claims open clients
+        B->>I: controllerchange
+        I->>P: pageReloadOnUpdate (isUpdate, 1500ms)
+        P->>B: location.reload()
+        B->>P: New HTML (must-revalidate + etag) - updated app
+    end
+
+    Note over B,N: Recovery without the detector: if every client closes,<br/>the waiting worker can activate on the next visit - which is why<br/>the next navigation after a missed prompt shows the new app.

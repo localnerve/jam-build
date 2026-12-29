@@ -42,6 +42,7 @@ designs that are not (yet) implemented as described.
 - [docs/data.md](docs/data.md): Data design points — application/user regions, reusable general data design.
 - [docs/heartbeat-timer.md](docs/heartbeat-timer.md): Service worker timer architecture for background reconciliation.
 - [docs/fe-security.md](docs/fe-security.md): Front-end security architecture — build-time CSP, trusted types.
+- [docs/update-architecture.md](docs/update-architecture.md): Service worker update architecture — versioning, fingerprinting, precache/runtime caching, waiting-worker detection, and the prompt lifecycle.
 
 ## Testing and performance
 

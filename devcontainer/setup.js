@@ -43,15 +43,19 @@ const siteAddresses = [ ...config.matchAll(/^(\S+)\s*\{/gm) ].map(m => m[1]);
 
 function stripSiteBlocks (text, addresses) {
   const kept = [];
-  let skipping = false;
+  // Brace depth, >0 while inside a stripped site block. Site blocks may
+  // contain nested blocks (e.g. reverse_proxy health checks), so a simple
+  // "skip until }" would leave the outer closing brace behind.
+  let depth = 0;
   for (const line of text.split('\n')) {
     const trimmed = line.trim();
-    if (!skipping && trimmed.includes('{') && addresses.some(a => trimmed.startsWith(a))) {
-      skipping = true;
+    if (depth === 0 && trimmed.includes('{') && addresses.some(a => trimmed.startsWith(a))) {
+      depth = (trimmed.match(/{/g) || []).length - (trimmed.match(/}/g) || []).length;
       continue;
     }
-    if (skipping) {
-      if (trimmed === '}') skipping = false;
+    if (depth > 0) {
+      depth += (trimmed.match(/{/g) || []).length;
+      depth -= (trimmed.match(/}/g) || []).length;
       continue;
     }
     kept.push(line);
