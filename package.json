@@ -1,6 +1,6 @@
 {
   "name": "jam-build",
-  "version": "2.17.3",
+  "version": "2.18.0",
   "description": "An adventurous, scalable, fullstack web application reference project",
   "main": "index.js",
   "type": "module",
@@ -125,9 +125,9 @@
     "@localnerve/csp-hashes": "^8.0.11",
     "@localnerve/editable-object": "^0.6.4",
     "@localnerve/fast-is-equal": "^2.0.5",
-    "@localnerve/gulp-images": "^1.0.3",
-    "@localnerve/sass-asset-functions": "^8.2.0",
-    "@localnerve/trusted-types-bootstrap": "^1.3.1",
+    "@localnerve/gulp-images": "^1.0.4",
+    "@localnerve/sass-asset-functions": "^8.2.1",
+    "@localnerve/trusted-types-bootstrap": "^1.3.2",
     "@localnerve/trusted-types-rules": "^1.2.2",
     "@playwright/test": "^1.66.1",
     "@rollup/plugin-alias": "^6.1.0",
@@ -179,8 +179,8 @@
   },
   "overrides": {
     "sourcemap-codec": "npm:@jridgewell/sourcemap-codec",
-    "glob": "^15.0.17",
-    "minimatch": "^11.0.28",
+    "glob": "^15.0.19",
+    "minimatch": "^11.0.31",
     "css-what": "^8.1.0",
     "parse5": "^8.1.1",
     "encoding-sniffer": "^1.0.2"

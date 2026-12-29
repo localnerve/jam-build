@@ -1,6 +1,6 @@
 #!/bin/sh
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" &> /dev/null && pwd)
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" >/dev/null 2>&1 && pwd)
 PROJECT_DIR=$(readlink -f $SCRIPT_DIR/..)
 COMPOSE_FILE=$PROJECT_DIR/docker/docker-compose.yml
 ENV_FILE=$PROJECT_DIR/docker/.env.${1:-dev} # $1 'proxy' or empty

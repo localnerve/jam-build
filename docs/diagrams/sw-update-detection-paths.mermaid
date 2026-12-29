@@ -1,0 +1,27 @@
+flowchart TD
+    A[Page load - inline sw.js runs] --> B{serviceWorker in navigator?}
+    B -- no --> Z[No service worker behavior]
+    B -- yes --> C[checkForWaitingUpdate - at parse time]
+    C --> D[getRegistration - local lookup, no network]
+    D --> E{registration exists?}
+    E -- no --> F[return - nothing registered yet]
+    E -- yes --> G[register one-time updatefound watcher<br/>installing.statechange -> checkForWaitingUpdate]
+    G --> H{registration.waiting?}
+    H -- no --> I[return - nothing installed]
+    H -- yes --> J{waiting.scriptURL equals<br/>controller or active scriptURL?}
+    J -- same --> K[return - not a genuine update]
+    J -- different --> L[pageInstallPrompt<br/>.pp-prompt.install shown]
+    L --> M{user accepts?}
+    M -- no --> N[prompt closed - worker stays waiting<br/>next pageshow rechecks]
+    M -- yes --> O[skipWaitingSent = true<br/>waiting.postMessage SKIP_WAITING - local IPC]
+    O --> P[new worker activates<br/>clientsClaim: true]
+    P --> Q[controllerchange fires]
+    Q --> R{skipWaitingSent?}
+    R -- yes --> S[pageReloadOnUpdate isUpdate 1500ms<br/>then location.reload]
+
+    T[pageshow - including bfcache restores] --> D
+    G -. install starts after page load .-> U[installing worker statechange]
+    U --> C
+
+    V[Offline semantics:<br/>getRegistration and postMessage are local-only.<br/>Offline the browser cannot fetch a new sw.main.js,<br/>so no new worker can install and waiting stays null -<br/>the detector does nothing. Activating an already-installed<br/>waiting worker is offline-safe: precache installs are<br/>all-or-nothing and the runtime cache is version-independent.]
+    V -.- D

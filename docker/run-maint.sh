@@ -1,6 +1,6 @@
 #!/bin/sh
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" &> /dev/null && pwd)
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" >/dev/null 2>&1 && pwd)
 ENV_FILE=$SCRIPT_DIR/.env.dev
 COMPOSE_FILE=$SCRIPT_DIR/docker-compose.yml
 

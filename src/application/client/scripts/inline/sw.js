@@ -63,8 +63,95 @@ function swMessageHandler (event) {
   }
 }
 
+/**
+ * Inline waiting-service-worker detector.
+ *
+ * sw.reg.js (workbox-window) normally raises the install prompt when a new
+ * service worker installs and waits. But sw.reg.js is fingerprinted and
+ * removed on deploy: an already-open cached page can 404 on it, and then
+ * nothing page-side notices the new worker the browser has already installed
+ * (the browser checks the unfingerprinted, must-revalidate sw.main.js on
+ * every navigation, independent of any page script).
+ *
+ * This detector lives in the inline bundle, so it cannot 404. It only
+ * observes local browser state: getRegistration() is a local lookup and
+ * postMessage to an installed worker is local IPC — neither makes a network
+ * request. Offline the browser cannot install a new worker, so there is
+ * nothing to detect; activating an already-installed worker is offline-safe
+ * (workbox precache installs are all-or-nothing and the runtime cache is
+ * shared across versions).
+ */
+let skipWaitingSent = false;
+let watchingForUpdate = false;
+
+/**
+ * Raise the install prompt when a service worker is installed and waiting.
+ * Runs at page parse, on every pageshow (including bfcache restores, which
+ * can surface installs from other tabs), and whenever an in-progress install
+ * changes state.
+ */
+function checkForWaitingUpdate () {
+  navigator.serviceWorker.getRegistration().then(registration => {
+    if (!registration) {
+      return;
+    }
+
+    // Watch for an install that starts after this page loaded.
+    if (!watchingForUpdate) {
+      watchingForUpdate = true;
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        if (installing) {
+          installing.addEventListener('statechange', checkForWaitingUpdate);
+        }
+      });
+    }
+
+    if (!registration.waiting) {
+      return;
+    }
+
+    // Only a genuine update: a waiting worker from a different version than
+    // whatever is controlling (or has activated for) this page.
+    const current = navigator.serviceWorker.controller || registration.active;
+    if (current && registration.waiting.scriptURL === current.scriptURL) {
+      return;
+    }
+
+    window.App.exec('pageInstallPrompt', {
+      args: {
+        startInstall: () => {
+          skipWaitingSent = true;
+          registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      }
+    });
+  }).catch(() => {
+    // getRegistration rejects only in exceptional cases; nothing to update.
+  });
+}
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', swMessageHandler);
+
+  // Inline waiting detector — cannot 404, unlike fingerprinted sw.reg.js.
+  checkForWaitingUpdate();
+  window.addEventListener('pageshow', checkForWaitingUpdate);
+
+  // Mirror sw.reg.js: after the user accepts an update and the new worker
+  // takes control, reload to serve the updated version. Only after this page
+  // posted SKIP_WAITING, so a first-visit claim or an out-of-band activation
+  // never triggers an unexpected reload.
+  window.addEventListener('controllerchange', () => {
+    if (skipWaitingSent) {
+      window.App.exec('pageReloadOnUpdate', {
+        args: {
+          isUpdate: true,
+          duration: 1500
+        }
+      });
+    }
+  });
 
   // defer install prompt
   window.addEventListener('beforeinstallprompt', e => {

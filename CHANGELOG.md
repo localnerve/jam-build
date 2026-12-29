@@ -21,6 +21,36 @@ commits, not from prose.
 git for-each-ref --sort=-creatordate --format='%(refname:short) %(creatordate:short)' 'refs/tags/v2.*'
 ```
 
+## 2.18.0 — 2026-12-29
+
+Closes the production update gap where an already-open cached page 404s on
+the deleted fingerprinted `sw.reg-<hash>.js` and nothing page-side notices a
+newly installed waiting service worker, so the update prompt never fires. An
+inline waiting detector (in the always-inlined bundle, which cannot 404) now
+observes `registration.waiting` with local-only APIs and raises the existing
+`pageInstallPrompt`; accepting posts `SKIP_WAITING` and a gated
+`controllerchange` reload adopts the new version. Offline the detector is
+inert by construction. New [update architecture
+documentation](docs/update-architecture.md) with mermaid diagrams. Also
+fixes dev-container Caddy setup stripping site blocks with nested braces.
+Full write-up: [docs/releases/2.18.0.md](docs/releases/2.18.0.md).
+
+### Changed
+
+- Inline waiting detector in `inline/sw.js`; new `docs/update-architecture.md`
+  and diagram sources.
+
+### Fixed
+
+- `devcontainer/setup.js` site-block stripping now tracks brace depth, so
+  nested blocks (e.g. `reverse_proxy` health checks) no longer leave a
+  dangling `}` that breaks the Caddy admin reload.
+
+### Testing
+
+- New `src/test/pages/page.sw-update.test.js` covering both detector paths
+  (prompt + SKIP_WAITING on version mismatch; silence on version match).
+
 ## 2.17.3 — 2026-12-28
 
 Maintenance release with a developer-workflow improvement: the dev-container

@@ -1,18 +1,14 @@
 #!/bin/sh
 
 # Get the value for $VAR_NAME from $ENV_FILE
+# (POSIX sh only - no bash-isms like [[ =~ ]] or &>)
 find_envvar () {
-  VAR_NAME="$1"
-  while IFS= read -r line; do
-    # Skip comments and empty lines
-    [[ "$line" =~ ^[[:space:]]*# ]] && continue
-    [[ -z "$line" ]] && continue
-    # Echo the variable value if it contains an equals sign
-    [[ "$line" == $VAR_NAME=* ]] && echo "${line#*=}"
-  done < $ENV_FILE
+  # Matches only lines that literally start with VAR_NAME=, so comments
+  # and empty lines are skipped by construction
+  sed -n "s/^$1=//p" "$ENV_FILE"
 }
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" &> /dev/null && pwd)
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" >/dev/null 2>&1 && pwd)
 PROJECT_DIR=$(readlink -f $SCRIPT_DIR/..)
 DOCKER_FILE=$PROJECT_DIR/Dockerfile
 

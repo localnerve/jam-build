@@ -40,6 +40,7 @@ for f in docs/*.md; do echo "$(git log -1 --format=%ad --date=short -- "$f")  $f
 | [data.md](data.md) | Data design points: application/user regions, reusable general data design | current | 2025-08-31 |
 | [heartbeat-timer.md](heartbeat-timer.md) | Service worker timer architecture for background reconciliation | current | 2026-04-15 |
 | [fe-security.md](fe-security.md) | Front-end security: build-time CSP, trusted types | current | 2026-12-04 |
+| [update-architecture.md](update-architecture.md) | Service worker update architecture: versioning, caching layers, waiting-worker detection, prompt lifecycle | current | 2026-12-29 |
 | [glossary.md](glossary.md) | Project vocabulary — every jam-build-specific term, with the code or doc that defines it | current | 2026-12-06 |
 
 ## Testing and performance
