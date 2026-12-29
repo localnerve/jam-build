@@ -52,6 +52,25 @@ async function checkImageExists(imageName) {
 }
 
 /**
+ * Remove an image tag before (re)building it.
+ * Testcontainers' build() resolves even when the docker build fails (build
+ * errors arrive as stream data, not a rejection), and its only post-build
+ * check is that the tag exists. A stale image from a previous run would
+ * therefore mask the failure and tests would silently run against old code.
+ * Removing the tag first means a failed build leaves no image behind, so the
+ * build error surfaces instead of the stale image being reused.
+ */
+async function removeImageTag(imageName) {
+  const dockerode = (await getContainerRuntimeClient()).container.dockerode;
+  try {
+    await dockerode.getImage(imageName.toString()).remove({ force: false });
+    debug(`Removed image tag ${imageName} before rebuild.`);
+  } catch (err) {
+    debug(`Could not remove image tag ${imageName} before rebuild:`, err.message);
+  }
+}
+
+/**
  * Clean up dangling builder stage images from multi-stage builds.
  * The TestContainers reaper cannot track intermediate build stages,
  * so we need to manually clean them up.
@@ -97,6 +116,10 @@ export async function createAppContainer(authorizerContainer, containerNetwork, 
   } else {
     const userInfo = os.userInfo();
     debug(`Building image ${appImageName}`, userInfo, os.arch(), process.env.AUTHZ_URL, process.env.AUTHZ_CLIENT_ID);
+
+    // Drop any stale tag so a failed build cannot be masked by the old image
+    // (see removeImageTag). Layer cache is unaffected — it is not tag-based.
+    await removeImageTag(appImageName);
 
     // AUTHZ_URL is baked into the client bundle (rollup replace) and the CSP
     // connect-src/framesrc at build time — it must be the endpoint browsers
