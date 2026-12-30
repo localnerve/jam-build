@@ -14,7 +14,7 @@ those versions reach the browser, and how an open page learns about — and
 adopts — a new version. It covers the build-time versioning machinery, the
 three caching layers (HTTP expiry, service-worker precache, runtime SWR
 cache), the page-side registration flow, and the inline waiting-worker
-detector added in 2.18.0.
+detector added in 2.18.0 and corrected in 2.18.1.
 
 The central design constraint: **a deployed site must be able to retire any
 fingerprinted asset without breaking the pages already in users' browsers.**
@@ -24,7 +24,7 @@ Every mechanism below exists to serve that constraint.
 
 | Concept | Value / shape | Where defined |
 | :--- | :--- | :--- |
-| `appVersion` | e.g. `2.18.0` | `src/build/settings.js` |
+| `appVersion` | e.g. `2.18.1` | `src/build/settings.js` |
 | `cachePrefix` | `${siteData.appHost}-${appVersion}` — workbox `cacheId` and `setCacheNameDetails` prefix | `src/build/sw.js` (`buildSwMain`), `sw/sw.custom.js` |
 | `VERSION_BUILDSTAMP` | `${appVersion}-${new Date().toISOString()}` — injected into the `sw.custom` bundle; the active worker answers a `version` message with it | `src/build/utils.js` (`getVersionBuildstamp`), `sw/sw.custom.js` |
 | Fingerprinted outputs | `[name]-[hash:10].js` in production | `rollupNames` in `src/build/settings.js` |
@@ -121,15 +121,17 @@ into the HTML and therefore cannot 404. It is in
 - **Observation only, local APIs**: `getRegistration()` is a local lookup and
   `postMessage` to an installed worker is local IPC. The detector makes **no
   network requests** and never triggers an update by itself.
-- **Genuine-update check**: it prompts only when `registration.waiting`
-  exists and its `scriptURL` differs from the controlling (or active)
-  worker's `scriptURL`. Since `sw.main.js` URLs are version-distinct across
-  deploys in practice (and a waiting worker from the *same* version is never
-  an update), this avoids re-prompting for a worker that matches what is
-  already running.
+- **Genuine-update check**: it prompts when `registration.waiting` exists behind
+  an active worker. The browser only installs a worker whose script bytes
+  changed, so a worker waiting behind an active one is always an update. Script
+  URLs are not compared: every version is `/sw.main.js`, so they always match
+  (2.18.0 did compare them, and so never prompted). With no active worker, the
+  waiting worker is a first install and is ignored. Each waiting worker is
+  prompted for once per page view.
 - **Adoption**: raising `pageInstallPrompt` with a `startInstall` closure
   that posts `{ type: 'SKIP_WAITING' }` to the waiting worker — the same
-  contract workbox-window uses. A `controllerchange` listener then runs
+  contract workbox-window uses. A `controllerchange` listener on
+  `navigator.serviceWorker` then runs
   `pageReloadOnUpdate` (`isUpdate: true`, 1500 ms) **only if this page posted
   SKIP_WAITING**, so first-visit claims or out-of-band activations never
   cause an unexpected reload.
@@ -159,9 +161,9 @@ flowchart TD
     E -- yes --> G[register one-time updatefound watcher<br/>installing.statechange -> checkForWaitingUpdate]
     G --> H{registration.waiting?}
     H -- no --> I[return - nothing installed]
-    H -- yes --> J{waiting.scriptURL equals<br/>controller or active scriptURL?}
-    J -- same --> K[return - not a genuine update]
-    J -- different --> L[pageInstallPrompt<br/>.pp-prompt.install shown]
+    H -- yes --> J{an active worker exists?}
+    J -- no --> K[return - first install]
+    J -- yes --> L[pageInstallPrompt<br/>.pp-prompt.install shown]
     L --> M{user accepts?}
     M -- no --> N[prompt closed - worker stays waiting<br/>next pageshow rechecks]
     M -- yes --> O[skipWaitingSent = true<br/>waiting.postMessage SKIP_WAITING - local IPC]
@@ -220,7 +222,7 @@ sequenceDiagram
         Note over P: Old page's fingerprinted sw.reg.js is now 404:<br/>workbox-window never loads and cannot report 'waiting'.<br/>This is the gap the inline detector closes.
         I->>B: getRegistration() - local lookup
         B-->>I: registration.waiting = new worker
-        I->>I: waiting.scriptURL differs from controller/active scriptURL
+        I->>I: waiting behind an active worker
         I->>P: pageInstallPrompt (.pp-prompt.install)
         U->>I: Accept update
         I->>N: postMessage SKIP_WAITING - local IPC
@@ -240,12 +242,12 @@ Source: [diagrams/sw-update-lifecycle.mermaid](diagrams/sw-update-lifecycle.merm
 ## Failure modes and recovery
 
 - **Old page, 404 sw.reg.js, prompt missed (the production incident).** The
-  pre-2.18.0 page has no detector and its registration script is gone. If the
+  pre-2.18.0 page has no detector (and a 2.18.0 page has one that never prompts) and its registration script is gone. If the
   runtime SWR revalidation of the visible page also fails to complete before
   the tab closes (revalidation happens on fetch — a page left idle is never
   revalidated; this is timing-sensitive and browser-dependent), no prompt
   fires. Recovery: the waiting worker activates once no clients remain, so
-  the *next* visit serves the new app. With 2.18.0, pages that carry the
+  the *next* visit serves the new app. With 2.18.1, pages that carry the
   detector close this gap for all subsequent deploys.
 - **Incremental rollout caveat.** Pages cached before the detector release
   still have the gap: they were emitted by the old build. After one deploy
@@ -266,7 +268,9 @@ Source: [diagrams/sw-update-lifecycle.mermaid](diagrams/sw-update-lifecycle.merm
 `src/test/pages/page.sw-update.test.js` stubs the service worker APIs via
 `page.addInitScript` (fake registration with a waiting worker; `register`
 stubbed so no real worker installs and only the inline detector can raise a
-prompt) and verifies both paths: a version-mismatched waiting worker raises
-`.pp-prompt.install` and posting accept delivers `SKIP_WAITING`; a
-version-matched waiting worker leaves the page silent while proving both the
-parse-time and `pageshow` checks ran.
+prompt) and verifies both paths: a worker waiting behind an active one raises
+`.pp-prompt.install` and posting accept delivers `SKIP_WAITING`; a waiting first
+install leaves the page silent while proving both the parse-time and `pageshow`
+checks ran. A third test uses no stubs: it installs the real worker, serves a
+changed `sw.main.js` with `sw.reg.js` missing, and expects the prompt, the
+activation, and the reload.

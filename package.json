@@ -1,6 +1,6 @@
 {
   "name": "jam-build",
-  "version": "2.18.0",
+  "version": "2.18.1",
   "description": "An adventurous, scalable, fullstack web application reference project",
   "main": "index.js",
   "type": "module",
@@ -179,7 +179,7 @@
   },
   "overrides": {
     "sourcemap-codec": "npm:@jridgewell/sourcemap-codec",
-    "glob": "^15.0.19",
+    "glob": "^15.0.20",
     "minimatch": "^11.0.31",
     "css-what": "^8.1.0",
     "parse5": "^8.1.1",
