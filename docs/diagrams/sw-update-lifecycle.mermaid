@@ -19,7 +19,7 @@ sequenceDiagram
         Note over P: Old page's fingerprinted sw.reg.js is now 404:<br/>workbox-window never loads and cannot report 'waiting'.<br/>This is the gap the inline detector closes.
         I->>B: getRegistration() - local lookup
         B-->>I: registration.waiting = new worker
-        I->>I: waiting.scriptURL differs from controller/active scriptURL
+        I->>I: waiting behind an active worker
         I->>P: pageInstallPrompt (.pp-prompt.install)
         U->>I: Accept update
         I->>N: postMessage SKIP_WAITING - local IPC

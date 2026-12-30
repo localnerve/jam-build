@@ -83,6 +83,7 @@ function swMessageHandler (event) {
  */
 let skipWaitingSent = false;
 let watchingForUpdate = false;
+let promptedWorker = null;
 
 /**
  * Raise the install prompt when a service worker is installed and waiting.
@@ -107,22 +108,26 @@ function checkForWaitingUpdate () {
       });
     }
 
-    if (!registration.waiting) {
+    // A worker waiting behind an active one is always a genuine update: the
+    // browser only installs a worker whose script bytes changed. The script
+    // urls can't tell versions apart, every version is /sw.main.js.
+    // With no active worker, this is a first install about to activate.
+    const waiting = registration.waiting;
+    if (!waiting || !registration.active) {
       return;
     }
 
-    // Only a genuine update: a waiting worker from a different version than
-    // whatever is controlling (or has activated for) this page.
-    const current = navigator.serviceWorker.controller || registration.active;
-    if (current && registration.waiting.scriptURL === current.scriptURL) {
+    // Several triggers can see the same waiting worker, ask once per page view.
+    if (waiting === promptedWorker) {
       return;
     }
+    promptedWorker = waiting;
 
     window.App.exec('pageInstallPrompt', {
       args: {
         startInstall: () => {
           skipWaitingSent = true;
-          registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          waiting.postMessage({ type: 'SKIP_WAITING' });
         }
       }
     });
@@ -136,13 +141,18 @@ if ('serviceWorker' in navigator) {
 
   // Inline waiting detector — cannot 404, unlike fingerprinted sw.reg.js.
   checkForWaitingUpdate();
-  window.addEventListener('pageshow', checkForWaitingUpdate);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      promptedWorker = null; // restored from bfcache, prompts were cleared
+    }
+    checkForWaitingUpdate();
+  });
 
   // Mirror sw.reg.js: after the user accepts an update and the new worker
   // takes control, reload to serve the updated version. Only after this page
   // posted SKIP_WAITING, so a first-visit claim or an out-of-band activation
   // never triggers an unexpected reload.
-  window.addEventListener('controllerchange', () => {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (skipWaitingSent) {
       window.App.exec('pageReloadOnUpdate', {
         args: {

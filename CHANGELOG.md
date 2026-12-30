@@ -21,6 +21,26 @@ commits, not from prose.
 git for-each-ref --sort=-creatordate --format='%(refname:short) %(creatordate:short)' 'refs/tags/v2.*'
 ```
 
+## 2.18.1 — 2026-12-30
+
+Fixes the inline waiting detector added in 2.18.0, which never prompted. It
+compared the waiting and active workers' script URLs, but every version is
+`/sw.main.js`, so they always matched. It also listened for `controllerchange`
+on `window`, where the event never fires, so accepting an update would not have
+reloaded the page. Full write-up:
+[docs/releases/2.18.1.md](docs/releases/2.18.1.md).
+
+### Fixed
+
+- `inline/sw.js` treats any worker waiting behind an active one as an update,
+  prompts once per page view, and listens for `controllerchange` on
+  `navigator.serviceWorker`.
+
+### Testing
+
+- `page.sw-update.test.js` stubs now use the real, equal script URLs, and a new
+  test runs a real update with `sw.reg.js` missing.
+
 ## 2.18.0 — 2026-12-29
 
 Closes the production update gap where an already-open cached page 404s on

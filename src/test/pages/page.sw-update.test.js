@@ -26,40 +26,38 @@
  */
 /* global window, location */
 
+import http from 'node:http';
 import { test, expect } from '#test/fixtures.js';
 
 /**
  * Stub the service worker APIs the detector observes.
  *
  * getRegistration resolves a fake registration with a waiting worker whose
- * scriptURL differs from the active worker (or matches it, when sameVersion
- * is true). register is stubbed so workbox-window in sw.reg.js receives a
+ * scriptURL is the same as the active worker's, as it always is on this site.
+ * With hasActive false, there is no active worker, as in a first install.
+ * register is stubbed so workbox-window in sw.reg.js receives a
  * registration with no waiting worker and stays silent, and so no real
  * worker claims control mid-test.
  *
  * @param {import('@playwright/test').Page} page - Playwright page
- * @param {Boolean} sameVersion - true when the waiting worker matches the
- *   active worker, meaning no update is available
+ * @param {Boolean} hasActive - true when a worker is already active, meaning
+ *   the waiting worker is an update
  */
-async function stubServiceWorker (page, sameVersion) {
-  await page.addInitScript(({ sameVersion }) => {
+async function stubServiceWorker (page, hasActive) {
+  await page.addInitScript(({ hasActive }) => {
     if (!('serviceWorker' in navigator)) {
       return;
     }
 
-    const origin = location.origin;
-    const activeURL = sameVersion ? `${origin}/sw.main.js` : `${origin}/sw.main.js?v1`;
-    const waitingURL = sameVersion ? `${origin}/sw.main.js` : `${origin}/sw.main.js?v2`;
+    const scriptURL = `${location.origin}/sw.main.js`;
     const fakeRegistration = {
       waiting: {
-        scriptURL: waitingURL,
+        scriptURL,
         postMessage: message => {
           window.__skipWaitingMessage = message;
         }
       },
-      active: {
-        scriptURL: activeURL
-      },
+      active: hasActive ? { scriptURL } : null,
       addEventListener: () => {}
     };
 
@@ -72,7 +70,7 @@ async function stubServiceWorker (page, sameVersion) {
       active: null,
       addEventListener: () => {}
     });
-  }, { sameVersion });
+  }, { hasActive });
 }
 
 // No coverage hooks (see coverage.js): this suite stubs the service worker
@@ -86,7 +84,7 @@ test.describe('inline service worker update detector', () => {
   });
 
   test('prompts to install a waiting worker and posts SKIP_WAITING on accept', async ({ page }) => {
-    await stubServiceWorker(page, false);
+    await stubServiceWorker(page, true);
     await page.goto(baseUrl);
 
     const prompt = page.locator('.pp-prompt');
@@ -97,13 +95,62 @@ test.describe('inline service worker update detector', () => {
     await page.waitForFunction(() => window.__skipWaitingMessage?.type === 'SKIP_WAITING');
   });
 
-  test('stays silent when the waiting worker matches the active version', async ({ page }) => {
-    await stubServiceWorker(page, true);
+  test('stays silent when the waiting worker is a first install', async ({ page }) => {
+    await stubServiceWorker(page, false);
     await page.goto(baseUrl);
 
     // The parse-time and pageshow checks both ran: the detector observed the
     // registration and correctly declined to prompt.
     await page.waitForFunction(() => window.__waitingChecks >= 2);
     await expect(page.locator('.pp-prompt')).not.toHaveClass(/\binstall\b/);
+  });
+
+  // No stubs: a real worker is installed, then a new version is deployed and the
+  // page's fingerprinted registration script is gone. The site is served through
+  // a local proxy, because the browser's own update fetch can't be routed.
+  test('prompts and reloads for a real update when sw.reg.js is gone', async ({ page, request }) => {
+    const site = { version: 1, hasRegScript: true };
+    const proxy = http.createServer(async (req, res) => {
+      if (!site.hasRegScript && req.url.startsWith('/sw.reg')) {
+        res.writeHead(404).end();
+        return;
+      }
+      try {
+        const response = await request.get(new URL(req.url, baseUrl).href);
+        const headers = response.headers();
+        for (const name of ['content-encoding', 'content-length', 'transfer-encoding']) {
+          delete headers[name];
+        }
+        if (req.url.startsWith('/sw.reg')) {
+          headers['cache-control'] = 'no-store'; // or the http cache hides the 404
+        }
+        const body = await response.body();
+        const suffix = req.url === '/sw.main.js' ? `\n// version ${site.version}` : '';
+        res.writeHead(response.status(), headers).end(Buffer.concat([body, Buffer.from(suffix)]));
+      } catch {
+        res.destroy(); // the app or the test closed the request
+      }
+    });
+    await new Promise(resolve => { proxy.listen(0, '127.0.0.1', resolve); });
+
+    try {
+      await page.goto(`http://127.0.0.1:${proxy.address().port}/`);
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+      site.version = 2;
+      site.hasRegScript = false;
+      await page.reload(); // a return visit, the browser finds the new worker
+      await page.evaluate(() => { window.__beforeUpdate = true; });
+
+      await expect(page.locator('.pp-prompt')).toHaveClass(/\binstall\b/, { timeout: 15000 });
+      await page.locator('.pp-install .pp-action').click();
+
+      await page.waitForFunction(() => !window.__beforeUpdate);
+      await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration()
+        .then(registration => Boolean(registration.waiting)))).toBe(false);
+    } finally {
+      proxy.closeAllConnections();
+      await new Promise(resolve => { proxy.close(resolve); });
+    }
   });
 });

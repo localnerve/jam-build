@@ -8,9 +8,9 @@ flowchart TD
     E -- yes --> G[register one-time updatefound watcher<br/>installing.statechange -> checkForWaitingUpdate]
     G --> H{registration.waiting?}
     H -- no --> I[return - nothing installed]
-    H -- yes --> J{waiting.scriptURL equals<br/>controller or active scriptURL?}
-    J -- same --> K[return - not a genuine update]
-    J -- different --> L[pageInstallPrompt<br/>.pp-prompt.install shown]
+    H -- yes --> J{an active worker exists?}
+    J -- no --> K[return - first install]
+    J -- yes --> L[pageInstallPrompt<br/>.pp-prompt.install shown]
     L --> M{user accepts?}
     M -- no --> N[prompt closed - worker stays waiting<br/>next pageshow rechecks]
     M -- yes --> O[skipWaitingSent = true<br/>waiting.postMessage SKIP_WAITING - local IPC]
